@@ -1,1 +1,429 @@
-flask>=3.0.0
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{background:#f4f7f2;min-height:920px;border-radius:12px;overflow:hidden}
+.navbar{background:#fff;border-bottom:0.5px solid #d0dbc8;padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:17px;font-weight:500;color:#27500A;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.search-bar{flex:1;max-width:320px;position:relative}
+.search-bar input{width:100%;height:34px;border-radius:8px;border:0.5px solid #b8cfb0;background:#f4f7f2;padding:0 12px 0 32px;font-size:13px;color:var(--color-text-primary);outline:none}
+.search-bar i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:14px;color:#7aab6a}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-btn{height:32px;padding:0 12px;border-radius:8px;border:0.5px solid #b8cfb0;background:transparent;font-size:13px;color:var(--color-text-primary);cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-btn:hover{background:#eaf3de}
+.nav-btn.active{background:#eaf3de;border-color:#7aab6a;color:#27500A}
+.cbadge{background:#3B6D11;color:#eaf3de;border-radius:99px;font-size:10px;padding:1px 6px;font-weight:500}
+.page{display:none;padding:20px}
+.page.active{display:block}
+.sec-label{font-size:11px;font-weight:500;color:#5a7a50;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-top:16px}
+.pcard{background:#fff;border:0.5px solid #d0dbc8;border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.pcard:hover{border-color:#7aab6a}
+.pcard-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:38px;background:#eaf3de}
+.pcard-body{padding:10px 12px}
+.pcard-cat{font-size:11px;color:#27500A;background:#eaf3de;display:inline-block;padding:2px 8px;border-radius:99px;margin-bottom:5px}
+.pcard-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.pcard-price{font-size:14px;font-weight:500;color:#27500A}
+.pcard-user{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
+.stars-row{display:flex;gap:2px;align-items:center;margin-top:4px}
+.star-s{font-size:11px;color:#c0dd97}
+.avg-score{font-size:11px;color:#5a7a50;margin-left:3px}
+
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;margin-bottom:14px;background:none;border:none;padding:0}
+.back-btn:hover{color:var(--color-text-primary)}
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.detail-img{background:#eaf3de;border-radius:12px;height:200px;display:flex;align-items:center;justify-content:center;font-size:60px;border:0.5px solid #d0dbc8}
+.d-title{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.d-price{font-size:22px;font-weight:500;color:#27500A;margin-bottom:8px}
+.d-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px}
+.d-meta{font-size:12px;color:var(--color-text-tertiary);display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.btn-add{width:100%;height:36px;background:#3B6D11;color:#eaf3de;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-add:hover{background:#27500A}
+.btn-add.added{background:#639922}
+.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+
+.review-section{margin-top:24px}
+.review-box{background:#fff;border:0.5px solid #d0dbc8;border-radius:12px;padding:16px;margin-bottom:12px}
+.star-pick{display:flex;gap:4px;margin:8px 0}
+.star-btn{font-size:22px;cursor:pointer;color:#d0dbc8;background:none;border:none;padding:0;line-height:1;transition:color .1s}
+.star-btn.on{color:#c0dd97}
+.star-btn:hover{color:#97C459}
+.review-input{width:100%;border:0.5px solid #b8cfb0;border-radius:8px;background:#f4f7f2;padding:8px 10px;font-size:13px;color:var(--color-text-primary);resize:none;height:68px;margin-top:6px;font-family:inherit}
+.btn-review{height:34px;padding:0 16px;background:#3B6D11;color:#eaf3de;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-review:hover{background:#27500A}
+.review-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.review-item{background:#fff;border:0.5px solid #d0dbc8;border-radius:10px;padding:12px 14px}
+.ri-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ri-user{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.ri-stars{font-size:13px;color:#97C459}
+.ri-comment{font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+.ri-date{font-size:11px;color:var(--color-text-tertiary);margin-top:4px}
+.no-reviews{font-size:13px;color:var(--color-text-tertiary);padding:8px 0}
+.toast{background:#27500A;color:#eaf3de;border-radius:8px;padding:8px 14px;font-size:13px;margin-top:10px;display:none;align-items:center;gap:6px}
+
+.cart-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.citem{background:#fff;border:0.5px solid #d0dbc8;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.citem-img{width:46px;height:46px;background:#eaf3de;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.citem-info{flex:1}
+.citem-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.citem-price{font-size:13px;color:#27500A;margin-top:2px}
+.btn-rm{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:15px;padding:4px}
+.btn-rm:hover{color:#E24B4A}
+.cart-total-row{background:#eaf3de;border-radius:10px;padding:14px 16px;margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+.ct-label{font-size:13px;color:#3B6D11}
+.ct-val{font-size:20px;font-weight:500;color:#27500A}
+.btn-checkout{width:100%;height:38px;background:#3B6D11;color:#eaf3de;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-checkout:hover{background:#27500A}
+.empty-cart{text-align:center;padding:36px 0;color:var(--color-text-tertiary);font-size:14px}
+
+.modal-overlay{background:rgba(30,50,20,0.35);min-height:480px;display:flex;align-items:center;justify-content:center;border-radius:12px;margin-top:14px}
+.modal{background:#fff;border-radius:12px;border:0.5px solid #d0dbc8;padding:22px;width:310px}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:14px;color:var(--color-text-primary)}
+.fg{margin-bottom:10px}
+.fg-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:3px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fg input{width:100%;height:34px;border-radius:8px;border:0.5px solid #b8cfb0;background:#f4f7f2;padding:0 10px;font-size:13px;color:var(--color-text-primary)}
+.btn-pay{width:100%;height:36px;background:#3B6D11;color:#eaf3de;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:4px}
+.btn-pay:hover{background:#27500A}
+.btn-cancel{width:100%;height:34px;background:transparent;border:0.5px solid #b8cfb0;border-radius:8px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;margin-top:6px}
+.pay-ok{background:#eaf3de;border:0.5px solid #97C459;border-radius:8px;padding:8px 12px;font-size:13px;color:#27500A;margin-top:10px;display:none;align-items:center;gap:6px}
+
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:480px}
+.login-card{background:#fff;border:0.5px solid #d0dbc8;border-radius:12px;padding:26px;width:290px}
+.login-logo{font-size:18px;font-weight:500;color:#27500A;text-align:center;margin-bottom:18px;display:flex;align-items:center;justify-content:center;gap:6px}
+.login-card input{width:100%;height:34px;border-radius:8px;border:0.5px solid #b8cfb0;background:#f4f7f2;padding:0 10px;font-size:13px;color:var(--color-text-primary);margin-bottom:7px}
+.btn-login{width:100%;height:36px;background:#3B6D11;color:#eaf3de;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;margin-top:4px}
+.btn-login:hover{background:#27500A}
+.login-switch{font-size:12px;color:var(--color-text-tertiary);text-align:center;margin-top:10px}
+.login-switch span{color:#27500A;cursor:pointer}
+.login-ok{background:#eaf3de;border:0.5px solid #97C459;border-radius:8px;padding:8px 12px;font-size:13px;color:#27500A;margin-top:10px;display:none;align-items:center;gap:6px}
+</style>
+
+<h2 class="sr-only">Re-Trade — app de eco-swap con productos reciclados, sistema de reseñas con estrellas, carrito y pago</h2>
+
+<div class="app">
+  <nav class="navbar">
+    <div class="logo"><i class="ti ti-leaf" aria-hidden="true"></i> Re-Trade</div>
+    <div class="search-bar">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" placeholder="Buscar objetos reciclados..." id="searchInput" oninput="filterProds()">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" id="cartBtn" onclick="openCart()">
+        <i class="ti ti-shopping-cart" aria-hidden="true"></i> Carrito
+        <span class="cbadge" id="cartCount">0</span>
+      </button>
+      <button class="nav-btn" id="loginBtn" onclick="goPage('login')">
+        <i class="ti ti-user" aria-hidden="true"></i>
+        <span id="loginLabel">Iniciar sesión</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="page-catalog" class="page active">
+    <div class="sec-label">Objetos reciclados disponibles</div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+
+  <div id="page-detail" class="page">
+    <button class="back-btn" onclick="goPage('catalog')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver</button>
+    <div class="detail-layout">
+      <div class="detail-img" id="dImg"></div>
+      <div>
+        <span class="pcard-cat" id="dCat"></span>
+        <div class="d-title" id="dName"></div>
+        <div class="d-price" id="dPrice"></div>
+        <div class="d-desc" id="dDesc"></div>
+        <div class="d-meta">
+          <span><i class="ti ti-user" style="font-size:12px" aria-hidden="true"></i> <span id="dUser"></span></span>
+          <span><i class="ti ti-map-pin" style="font-size:12px" aria-hidden="true"></i> <span id="dLoc"></span></span>
+          <span><i class="ti ti-calendar" style="font-size:12px" aria-hidden="true"></i> <span id="dDate"></span></span>
+        </div>
+        <button class="btn-add" id="addBtn" onclick="addCart()">
+          <i class="ti ti-plus" aria-hidden="true"></i> Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <div style="margin-top:20px;margin-bottom:6px" class="sec-label">Reseñas del producto</div>
+      <div class="review-box">
+        <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Tu puntuación</div>
+        <div class="star-pick" id="starPick">
+          <button class="star-btn" onclick="setStar(1)">★</button>
+          <button class="star-btn" onclick="setStar(2)">★</button>
+          <button class="star-btn" onclick="setStar(3)">★</button>
+          <button class="star-btn" onclick="setStar(4)">★</button>
+          <button class="star-btn" onclick="setStar(5)">★</button>
+          <button class="star-btn" onclick="setStar(6)">★</button>
+          <button class="star-btn" onclick="setStar(7)">★</button>
+          <button class="star-btn" onclick="setStar(8)">★</button>
+          <button class="star-btn" onclick="setStar(9)">★</button>
+          <button class="star-btn" onclick="setStar(10)">★</button>
+        </div>
+        <div style="font-size:12px;color:#5a7a50;margin-bottom:4px" id="starLabel">Seleccioná una puntuación (1–10)</div>
+        <textarea class="review-input" id="reviewText" placeholder="Escribí tu comentario sobre este producto..."></textarea>
+        <button class="btn-review" onclick="submitReview()"><i class="ti ti-check" aria-hidden="true"></i> Guardar reseña</button>
+        <div class="toast" id="reviewToast"><i class="ti ti-check" aria-hidden="true"></i> Reseña guardada</div>
+      </div>
+      <div class="sec-label" style="margin-top:16px">Comentarios guardados</div>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="sec-label">Productos relacionados</div>
+      <div class="related-grid" id="relGrid"></div>
+    </div>
+  </div>
+
+  <div id="page-cart" class="page">
+    <button class="back-btn" onclick="goPage('catalog')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Seguir explorando</button>
+    <div class="sec-label">Mi carrito</div>
+    <div id="cartContent"></div>
+  </div>
+
+  <div id="page-checkout" class="page">
+    <button class="back-btn" onclick="goPage('cart')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver al carrito</button>
+    <div class="modal-overlay">
+      <div class="modal">
+        <div class="modal-title"><i class="ti ti-credit-card" style="font-size:15px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Datos de pago</div>
+        <div class="fg"><div class="fg-label">Número de tarjeta</div><input type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"></div>
+        <div class="fg"><div class="fg-label">Titular</div><input type="text" placeholder="Nombre en la tarjeta"></div>
+        <div class="fg-row">
+          <div class="fg"><div class="fg-label">Vencimiento</div><input type="text" placeholder="MM/AA" maxlength="5"></div>
+          <div class="fg"><div class="fg-label">CVV</div><input type="text" placeholder="123" maxlength="3"></div>
+        </div>
+        <button class="btn-pay" onclick="confirmPay()">Confirmar pago</button>
+        <button class="btn-cancel" onclick="goPage('cart')">Cancelar</button>
+        <div class="pay-ok" id="payOk"><i class="ti ti-check" aria-hidden="true"></i> Pago procesado con éxito</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-login" class="page">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo"><i class="ti ti-leaf" aria-hidden="true"></i> Re-Trade</div>
+        <input type="text" placeholder="Usuario (4–20 caracteres)" id="uInput" maxlength="20">
+        <input type="email" placeholder="Correo electrónico" id="eInput">
+        <input type="password" placeholder="Contraseña (8–20 caracteres)" id="pInput" maxlength="20">
+        <button class="btn-login" onclick="doLogin()">Ingresar</button>
+        <div class="login-switch" id="modeSwitch">¿No tenés cuenta? <span onclick="toggleMode()">Registrarse</span></div>
+        <div class="login-ok" id="loginOk"><i class="ti ti-check" aria-hidden="true"></i> <span id="loginOkMsg"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const products=[
+  {id:1,name:"Silla de madera restaurada",cat:"Muebles",price:1800,desc:"Silla de madera maciza recuperada y lijada a mano. Patas reforzadas, lista para usar. Ideal para redecorar sin gastar de más.",user:"ecohogar_mia",loc:"Buenos Aires",date:"2026-06-10",icon:"🪑",eco:"Madera rescatada de demolición"},
+  {id:2,name:"Bicicleta reparada",cat:"Transporte",price:4500,desc:"Bicicleta de paseo refaccionada: cubiertas nuevas, frenos ajustados, cadena lubricada. Lista para rodar sin contaminar.",user:"rueda_verde",loc:"Córdoba",date:"2026-06-08",icon:"🚲",eco:"Aluminio reciclado"},
+  {id:3,name:"Lámpara de botellas",cat:"Iluminación",price:950,desc:"Lámpara artesanal hecha con botellas de vidrio recicladas y cable textil. Bombillo LED incluido. Única pieza.",user:"luz_circular",loc:"Rosario",date:"2026-06-12",icon:"💡",eco:"Vidrio reutilizado"},
+  {id:4,name:"Estante de pallets",cat:"Muebles",price:1200,desc:"Repisa de madera de pallets lijada y barnizada. Medidas: 80×30 cm. Tres niveles. Perfecta para plantas o libros.",user:"ecohogar_mia",loc:"Buenos Aires",date:"2026-06-05",icon:"🪵",eco:"Pallet recuperado"},
+  {id:5,name:"Mochila upcycled",cat:"Indumentaria",price:700,desc:"Mochila confeccionada con lonas de publicidad en desuso. Impermeable, con cierre y bolsillos laterales. Resistente.",user:"tela_nueva",loc:"Mendoza",date:"2026-06-14",icon:"🎒",eco:"Lona publicitaria"},
+  {id:6,name:"Maceta de neumático",cat:"Jardín",price:380,desc:"Maceta hecha a mano con neumático reciclado y pintada con esmalte ecológico. Lista con sustrato. Perfecta para el patio.",user:"verde_rueda",loc:"La Plata",date:"2026-06-11",icon:"🌿",eco:"Neumático reciclado"},
+  {id:7,name:"Mesa de carrete",cat:"Muebles",price:2200,desc:"Mesa ratona fabricada con carrete industrial de cable eléctrico. Superficie lijada y laqueada. Muy original.",user:"rueda_verde",loc:"Córdoba",date:"2026-06-09",icon:"🪚",eco:"Carrete industrial"},
+  {id:8,name:"Bolso de tela de jean",cat:"Indumentaria",price:550,desc:"Bolso tote elaborado con jeans en desuso. Asas reforzadas, bolsillo interior. Lavable a máquina.",user:"tela_nueva",loc:"Mendoza",date:"2026-06-13",icon:"👜",eco:"Denim reutilizado"},
+];
+
+let cart=[];
+let currentProd=null;
+let selectedStar=0;
+let reviews={};
+let loggedUser=null;
+let loginMode='login';
+
+function goPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+}
+
+function starsHtml(score,size){
+  const s=size||13;
+  let h='';
+  for(let i=1;i<=10;i++) h+=`<span style="font-size:${s}px;color:${i<=score?'#97C459':'#d0dbc8'}">★</span>`;
+  return h;
+}
+
+function avgScore(id){
+  const r=reviews[id];
+  if(!r||r.length===0)return null;
+  return (r.reduce((s,x)=>s+x.score,0)/r.length).toFixed(1);
+}
+
+function renderCatalog(list){
+  const g=document.getElementById('catGrid');
+  g.innerHTML=list.map(p=>{
+    const avg=avgScore(p.id);
+    return `<div class="pcard" onclick="openDetail(${p.id})">
+      <div class="pcard-img">${p.icon}</div>
+      <div class="pcard-body">
+        <span class="pcard-cat">${p.cat}</span>
+        <div class="pcard-name">${p.name}</div>
+        <div style="font-size:11px;color:#5a7a50;margin-bottom:4px"><i class="ti ti-recycle" style="font-size:11px" aria-hidden="true"></i> ${p.eco}</div>
+        <div class="pcard-price">$${p.price.toLocaleString()}</div>
+        <div class="stars-row">${starsHtml(avg?Math.round(avg):0,11)}<span class="avg-score">${avg?avg+'/10':'Sin reseñas'}</span></div>
+        <div class="pcard-user"><i class="ti ti-user" style="font-size:10px" aria-hidden="true"></i> ${p.user}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProds(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  renderCatalog(products.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.eco.toLowerCase().includes(q)));
+}
+
+function openDetail(id){
+  currentProd=products.find(p=>p.id===id);
+  selectedStar=0;
+  document.getElementById('dImg').textContent=currentProd.icon;
+  document.getElementById('dCat').textContent=currentProd.cat;
+  document.getElementById('dName').textContent=currentProd.name;
+  document.getElementById('dPrice').textContent='$'+currentProd.price.toLocaleString();
+  document.getElementById('dDesc').textContent=currentProd.desc;
+  document.getElementById('dUser').textContent=currentProd.user+' · '+currentProd.eco;
+  document.getElementById('dLoc').textContent=currentProd.loc;
+  document.getElementById('dDate').textContent=currentProd.date;
+  const inCart=cart.some(c=>c.id===currentProd.id);
+  const btn=document.getElementById('addBtn');
+  btn.innerHTML=inCart?'<i class="ti ti-check" aria-hidden="true"></i> En el carrito':'<i class="ti ti-plus" aria-hidden="true"></i> Agregar al carrito';
+  btn.className=inCart?'btn-add added':'btn-add';
+  renderStarPick(0);
+  document.getElementById('reviewText').value='';
+  document.getElementById('reviewToast').style.display='none';
+  document.getElementById('starLabel').textContent='Seleccioná una puntuación (1–10)';
+  renderReviews(id);
+  const rel=products.filter(p=>p.cat===currentProd.cat&&p.id!==currentProd.id).slice(0,3);
+  document.getElementById('relGrid').innerHTML=rel.map(p=>`
+    <div class="pcard" onclick="openDetail(${p.id})">
+      <div class="pcard-img" style="height:68px;font-size:28px">${p.icon}</div>
+      <div class="pcard-body">
+        <div class="pcard-name" style="font-size:12px">${p.name}</div>
+        <div class="pcard-price" style="font-size:13px">$${p.price.toLocaleString()}</div>
+      </div>
+    </div>`).join('');
+  goPage('detail');
+}
+
+function setStar(n){
+  selectedStar=n;
+  renderStarPick(n);
+  document.getElementById('starLabel').textContent='Puntuación: '+n+'/10';
+}
+
+function renderStarPick(n){
+  const btns=document.querySelectorAll('#starPick .star-btn');
+  btns.forEach((b,i)=>{b.className=i<n?'star-btn on':'star-btn';});
+}
+
+function submitReview(){
+  if(!selectedStar){alert('Seleccioná una puntuación primero.');return;}
+  const txt=document.getElementById('reviewText').value.trim();
+  if(!txt){alert('Escribí un comentario.');return;}
+  const id=currentProd.id;
+  if(!reviews[id])reviews[id]=[];
+  reviews[id].unshift({score:selectedStar,comment:txt,user:loggedUser||'Anónimo',date:new Date().toLocaleDateString('es-AR')});
+  selectedStar=0;
+  renderStarPick(0);
+  document.getElementById('reviewText').value='';
+  document.getElementById('starLabel').textContent='Seleccioná una puntuación (1–10)';
+  const t=document.getElementById('reviewToast');
+  t.style.display='flex';
+  setTimeout(()=>{t.style.display='none';},2000);
+  renderReviews(id);
+  renderCatalog(products);
+}
+
+function renderReviews(id){
+  const list=document.getElementById('reviewList');
+  const r=reviews[id];
+  if(!r||r.length===0){list.innerHTML='<div class="no-reviews">Aún no hay reseñas. ¡Sé el primero!</div>';return;}
+  list.innerHTML=r.map(rv=>`
+    <div class="review-item">
+      <div class="ri-header">
+        <span class="ri-user"><i class="ti ti-user" style="font-size:12px" aria-hidden="true"></i> ${rv.user}</span>
+        <span class="ri-stars">${starsHtml(rv.score,13)} <span style="font-size:12px;color:#5a7a50">${rv.score}/10</span></span>
+      </div>
+      <div class="ri-comment">${rv.comment}</div>
+      <div class="ri-date">${rv.date}</div>
+    </div>`).join('');
+}
+
+function addCart(){
+  if(!currentProd||cart.some(c=>c.id===currentProd.id))return;
+  cart.push(currentProd);
+  document.getElementById('cartCount').textContent=cart.length;
+  const btn=document.getElementById('addBtn');
+  btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i> En el carrito';
+  btn.className='btn-add added';
+}
+
+function openCart(){renderCartPage();goPage('cart');}
+
+function renderCartPage(){
+  const el=document.getElementById('cartContent');
+  if(cart.length===0){el.innerHTML='<div class="empty-cart"><i class="ti ti-shopping-cart" style="font-size:30px;display:block;margin-bottom:8px" aria-hidden="true"></i>Tu carrito está vacío</div>';return;}
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  el.innerHTML=`<div class="cart-list">${cart.map(p=>`
+    <div class="citem">
+      <div class="citem-img">${p.icon}</div>
+      <div class="citem-info">
+        <div class="citem-name">${p.name}</div>
+        <div class="citem-price">$${p.price.toLocaleString()}</div>
+        <div style="font-size:11px;color:#5a7a50"><i class="ti ti-recycle" style="font-size:11px" aria-hidden="true"></i> ${p.eco}</div>
+      </div>
+      <button class="btn-rm" onclick="removeCart(${p.id})" aria-label="Quitar"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>`).join('')}</div>
+  <div class="cart-total-row"><span class="ct-label">Total</span><span class="ct-val">$${total.toLocaleString()}</span></div>
+  <button class="btn-checkout" onclick="goPage('checkout')"><i class="ti ti-credit-card" aria-hidden="true"></i> Proceder al pago</button>`;
+}
+
+function removeCart(id){
+  cart=cart.filter(c=>c.id!==id);
+  document.getElementById('cartCount').textContent=cart.length;
+  renderCartPage();
+}
+
+function fmtCard(el){
+  let v=el.value.replace(/\D/g,'').slice(0,16);
+  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function confirmPay(){
+  const ok=document.getElementById('payOk');
+  ok.style.display='flex';
+  setTimeout(()=>{
+    cart=[];
+    document.getElementById('cartCount').textContent=0;
+    ok.style.display='none';
+    goPage('catalog');
+  },2000);
+}
+
+function doLogin(){
+  const u=document.getElementById('uInput').value.trim();
+  const e=document.getElementById('eInput').value.trim();
+  const p=document.getElementById('pInput').value;
+  if(u.length<4||u.length>20){alert('Usuario: 4 a 20 caracteres.');return;}
+  if(!e.includes('@')){alert('Correo inválido.');return;}
+  if(p.length<8||p.length>20){alert('Contraseña: 8 a 20 caracteres.');return;}
+  loggedUser=u;
+  document.getElementById('loginLabel').textContent=u;
+  document.getElementById('loginBtn').classList.add('active');
+  const ok=document.getElementById('loginOk');
+  document.getElementById('loginOkMsg').textContent=(loginMode==='login'?'Bienvenido, ':'Cuenta creada. Bienvenido, ')+u+'!';
+  ok.style.display='flex';
+  setTimeout(()=>{ok.style.display='none';goPage('catalog');},1500);
+}
+
+function toggleMode(){
+  loginMode=loginMode==='login'?'register':'login';
+  document.getElementById('modeSwitch').innerHTML=loginMode==='login'
+    ?'¿No tenés cuenta? <span onclick="toggleMode()">Registrarse</span>'
+    :'¿Ya tenés cuenta? <span onclick="toggleMode()">Iniciar sesión</span>';
+}
+
+renderCatalog(products);
+</script>
